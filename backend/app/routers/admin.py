@@ -1,11 +1,16 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 
-from app.database.database import get_db
+from app.utils.dependencies import get_db
+from app.schemas.donor import DonorCreate
+from app.services.hashing import hash_password
+
 from app.models.hospital import Hospital
 from app.models.donor import Donor
 from app.models.emergency_request import EmergencyRequest
-from app.utils.dependencies import get_current_user
+from app.models.donation_history import DonationHistory
+from app.models.life_credit import LifeCredit
 
 router = APIRouter(
     prefix="/admin",
@@ -13,15 +18,20 @@ router = APIRouter(
 )
 
 
+# ------------------------------
+# Dashboard
+# ------------------------------
 @router.get("/dashboard")
 def dashboard(db: Session = Depends(get_db)):
     total_donors = db.query(Donor).count()
     total_hospitals = db.query(Hospital).count()
     total_requests = db.query(EmergencyRequest).count()
 
-    pending_hospitals = db.query(Hospital).filter(
-        Hospital.status == "Pending"
-    ).count()
+    pending_hospitals = (
+        db.query(Hospital)
+        .filter(Hospital.status == "Pending")
+        .count()
+    )
 
     return {
         "total_donors": total_donors,
@@ -31,24 +41,35 @@ def dashboard(db: Session = Depends(get_db)):
     }
 
 
+# ------------------------------
+# Get Hospitals
+# ------------------------------
 @router.get("/hospitals")
 def get_hospitals(db: Session = Depends(get_db)):
     return db.query(Hospital).all()
 
 
+# ------------------------------
+# Get Donors
+# ------------------------------
 @router.get("/donors")
 def get_donors(db: Session = Depends(get_db)):
     return db.query(Donor).all()
 
 
+# ------------------------------
+# Approve Hospital
+# ------------------------------
 @router.put("/approve/{hospital_id}")
 def approve_hospital(
     hospital_id: int,
     db: Session = Depends(get_db)
 ):
-    hospital = db.query(Hospital).filter(
-        Hospital.id == hospital_id
-    ).first()
+    hospital = (
+        db.query(Hospital)
+        .filter(Hospital.id == hospital_id)
+        .first()
+    )
 
     if hospital is None:
         raise HTTPException(
@@ -57,7 +78,6 @@ def approve_hospital(
         )
 
     hospital.status = "Approved"
-
     db.commit()
 
     return {
@@ -65,14 +85,19 @@ def approve_hospital(
     }
 
 
+# ------------------------------
+# Reject Hospital
+# ------------------------------
 @router.put("/reject/{hospital_id}")
 def reject_hospital(
     hospital_id: int,
     db: Session = Depends(get_db)
 ):
-    hospital = db.query(Hospital).filter(
-        Hospital.id == hospital_id
-    ).first()
+    hospital = (
+        db.query(Hospital)
+        .filter(Hospital.id == hospital_id)
+        .first()
+    )
 
     if hospital is None:
         raise HTTPException(
@@ -81,36 +106,155 @@ def reject_hospital(
         )
 
     hospital.status = "Rejected"
-
     db.commit()
 
     return {
         "message": "Hospital Rejected Successfully"
     }
-@router.get("/dashboard")
-def dashboard(
-    current_user=Depends(get_current_user),
+
+
+# ------------------------------
+# Admin Analytics
+# ------------------------------
+@router.get("/analytics")
+def analytics(db: Session = Depends(get_db)):
+
+    total_donors = db.query(Donor).count()
+
+    total_hospitals = db.query(Hospital).count()
+
+    approved_hospitals = (
+        db.query(Hospital)
+        .filter(Hospital.status == "Approved")
+        .count()
+    )
+
+    pending_hospitals = (
+        db.query(Hospital)
+        .filter(Hospital.status == "Pending")
+        .count()
+    )
+
+    total_requests = db.query(EmergencyRequest).count()
+
+    completed_donations = (
+        db.query(DonationHistory)
+        .filter(DonationHistory.status == "Completed")
+        .count()
+    )
+
+    total_life_credits = db.query(
+        func.sum(LifeCredit.credits)
+    ).scalar()
+
+    return {
+        "total_donors": total_donors,
+        "total_hospitals": total_hospitals,
+        "approved_hospitals": approved_hospitals,
+        "pending_hospitals": pending_hospitals,
+        "total_emergency_requests": total_requests,
+        "completed_donations": completed_donations,
+        "total_life_credits": total_life_credits or 0
+    }
+
+
+# ------------------------------
+# Blood Statistics
+# ------------------------------
+@router.get("/blood-statistics")
+def blood_statistics(db: Session = Depends(get_db)):
+
+    result = (
+        db.query(
+            Donor.blood_group,
+            func.count(Donor.id)
+        )
+        .group_by(Donor.blood_group)
+        .all()
+    )
+
+    return [
+        {
+            "blood_group": row[0],
+            "count": row[1]
+        }
+        for row in result
+    ]
+
+
+# ------------------------------
+# Admin / Blood Camp Staff
+# Register New Donor
+# ------------------------------
+@router.post("/add-donor")
+def add_donor(
+    donor: DonorCreate,
     db: Session = Depends(get_db)
 ):
 
-    if current_user["role"] != "admin":
+    # Check Mobile
+    existing_mobile = (
+        db.query(Donor)
+        .filter(Donor.mobile == donor.mobile)
+        .first()
+    )
+
+    if existing_mobile:
         raise HTTPException(
-            status_code=403,
-            detail="Access Denied"
+            status_code=400,
+            detail="Mobile number already registered"
         )
 
-    total_donors = db.query(Donor).count()
-    total_hospitals = db.query(Hospital).count()
-    total_requests = db.query(EmergencyRequest).count()
+    # Check Email
+    existing_email = (
+        db.query(Donor)
+        .filter(Donor.email == donor.email)
+        .first()
+    )
 
-    pending_hospitals = db.query(Hospital).filter(
-        Hospital.status == "Pending"
-    ).count()
+    if existing_email:
+        raise HTTPException(
+            status_code=400,
+            detail="Email already registered"
+        )
+
+    # Create Donor
+    new_donor = Donor(
+    name=donor.name,
+    email=donor.email,
+    password=hash_password(donor.password),
+
+    mobile=donor.mobile,
+    address=donor.address,
+    working_address=donor.working_address,
+    city=donor.city,
+    pincode=donor.pincode,
+
+    blood_group=donor.blood_group,
+    age=donor.age,
+    weight=donor.weight,
+    disease=donor.disease,
+
+    status="Active",
+    is_available=True
+)
+
+    db.add(new_donor)
+    db.commit()
+    db.refresh(new_donor)
+
+    # Create Life Credit
+    credit = LifeCredit(
+        donor_id=new_donor.id,
+        credits=0,
+        badge="Bronze"
+    )
+
+    db.add(credit)
+    db.commit()
 
     return {
-        "message": "Welcome Admin",
-        "total_donors": total_donors,
-        "total_hospitals": total_hospitals,
-        "total_requests": total_requests,
-        "pending_hospitals": pending_hospitals
-    }    
+        "message": "Donor Registered Successfully by Admin",
+        "donor_id": new_donor.id,
+        "status": "Verified"
+    }

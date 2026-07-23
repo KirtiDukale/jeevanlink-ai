@@ -19,6 +19,8 @@ class Hospital(Base):
     mobile = Column(String(15))
 
     address = Column(String(255))
+    
+    city = Column(String(100), nullable=False)
 
     license = Column(String(255))
 

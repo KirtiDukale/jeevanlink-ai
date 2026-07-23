@@ -9,16 +9,35 @@ class EmergencyRequest(Base):
 
     id = Column(Integer, primary_key=True, index=True)
 
-    hospital_id = Column(Integer, ForeignKey("hospitals.id"))
+    hospital_id = Column(Integer, ForeignKey("hospitals.id"), nullable=False)
 
-    blood_group = Column(String(5))
+    # Request Details
+    patient_name = Column(String(100), nullable=False)
 
-    units_required = Column(Integer)
+    blood_group = Column(String(5), nullable=False)
 
-    priority = Column(String(20))
+    units_required = Column(Integer, nullable=False)
+
+    city = Column(String(100), nullable=False)
+
+    hospital_address = Column(String(255), nullable=False)
+
+    priority = Column(String(30), nullable=False)
 
     required_before = Column(Date)
 
-    status = Column(String(20), default="Pending")
+    # First donor who accepts
+    assigned_donor_id = Column(
+        Integer,
+        ForeignKey("donors.id"),
+        nullable=True
+    )
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Request Status
+    # OPEN -> ACCEPTED -> COMPLETED / CANCELLED
+    status = Column(String(20), default="OPEN")
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now()
+    )

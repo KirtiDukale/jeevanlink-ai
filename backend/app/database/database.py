@@ -1,7 +1,7 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.orm import sessionmaker
-
+# from  app.utils.dependencies import get_current_user 
 from app.config import (
     DB_HOST,
     DB_PORT,

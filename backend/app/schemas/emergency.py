@@ -1,22 +1,40 @@
 from pydantic import BaseModel
-from datetime import date
 
 
-class EmergencyRequestCreate(BaseModel):
+class EmergencyCreate(BaseModel):
     blood_group: str
     units_required: int
+    patient_name: str
+    hospital_address: str
+    city: str
     priority: str
-    required_before: date
 
 
-class EmergencyRequestResponse(BaseModel):
+class EmergencyResponse(BaseModel):
     id: int
-    hospital_id: int
     blood_group: str
     units_required: int
+    patient_name: str
+    hospital_address: str
+    city: str
     priority: str
-    required_before: date
     status: str
 
     class Config:
         from_attributes = True
+
+
+# -----------------------------
+# NEW SCHEMAS (ADD BELOW)
+# -----------------------------
+
+class EmergencySearchResponse(BaseModel):
+    id: int
+    name: str
+    blood_group: str
+    city: str
+    health_status: str
+
+
+class SendRequest(BaseModel):
+    emergency_request_id: int

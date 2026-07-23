@@ -1,0 +1,133 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+/* ===========================
+   CARD
+=========================== */
+
+.dashboard-card{
+
+    width:100%;
+
+    background:#ffffff;
+
+    border-radius:18px;
+
+    padding:22px;
+
+    box-shadow:0 6px 18px rgba(0,0,0,0.10);
+
+    transition:all .3s ease;
+
+    cursor:pointer;
+
+}
+
+.dashboard-card:hover{
+
+    transform:translateY(-6px);
+
+    box-shadow:0 12px 25px rgba(0,0,0,.15);
+
+}
+
+/* ===========================
+   HEADER
+=========================== */
+
+.card-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+}
+
+.card-header h3{
+
+    color:#555;
+
+    font-size:18px;
+
+    margin-bottom:10px;
+
+}
+
+.card-header h1{
+
+    font-size:38px;
+
+    color:#222;
+
+    margin-bottom:8px;
+
+}
+
+.card-header p{
+
+    color:#888;
+
+    font-size:14px;
+
+}
+
+/* ===========================
+   ICON
+=========================== */
+
+.card-icon{
+
+    width:70px;
+
+    height:70px;
+
+    border-radius:50%;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:30px;
+
+    color:white;
+
+    box-shadow:0 5px 15px rgba(0,0,0,.18);
+
+}
+
+/* ===========================
+   RESPONSIVE
+=========================== */
+
+@media(max-width:768px){
+
+    .dashboard-card{
+
+        padding:18px;
+
+    }
+
+    .card-header{
+
+        flex-direction:column;
+
+        align-items:flex-start;
+
+        gap:15px;
+
+    }
+
+    .card-header h1{
+
+        font-size:30px;
+
+    }
+
+}

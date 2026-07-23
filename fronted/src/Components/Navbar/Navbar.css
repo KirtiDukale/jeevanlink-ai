@@ -1,0 +1,266 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+.navbar{
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    padding:18px 60px;
+
+    background:#c62828;
+
+    color:white;
+
+    position:fixed;
+
+    width:100%;
+
+    top:0;
+
+    z-index:1000;
+}
+
+.logo{
+
+    font-size:28px;
+
+    font-weight:bold;
+}
+
+.nav-links{
+
+    display:flex;
+
+    list-style:none;
+
+    gap:30px;
+}
+
+.nav-links a{
+
+    text-decoration:none;
+
+    color:white;
+
+    font-size:18px;
+
+    transition:.3s;
+}
+
+.nav-links a:hover{
+
+    color:#ffd54f;
+}
+
+.nav-buttons button{
+
+    margin-left:10px;
+
+    padding:10px 18px;
+
+    border:none;
+
+    cursor:pointer;
+
+    border-radius:5px;
+
+    font-size:15px;
+}
+
+.login-btn{
+
+    background:white;
+
+    color:#c62828;
+}
+
+.register-btn{
+
+    background:#ffd54f;
+
+    color:black;
+}
+
+.login-btn:hover{
+
+    background:#eeeeee;
+}
+
+.register-btn:hover{
+
+    background:#ffca28;
+}
+/* =====================================
+   ADMIN NAVBAR
+===================================== */
+
+.admin-navbar{
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    background:#ffffff;
+
+    padding:18px 25px;
+
+    border-radius:15px;
+
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+
+    margin-bottom:30px;
+
+}
+
+.admin-left{
+
+    display:flex;
+    align-items:center;
+    gap:18px;
+
+}
+
+.menu-icon{
+
+    font-size:28px;
+    cursor:pointer;
+    color:#333;
+
+}
+
+.admin-left h2{
+
+    margin:0;
+    color:#222;
+
+}
+
+.admin-left p{
+
+    margin-top:5px;
+    color:#777;
+    font-size:14px;
+
+}
+
+.admin-right{
+
+    display:flex;
+    align-items:center;
+    gap:20px;
+    position:relative;
+
+}
+
+.notification{
+
+    position:relative;
+    cursor:pointer;
+
+}
+
+.bell{
+
+    font-size:24px;
+    color:#333;
+
+}
+
+.badge{
+
+    position:absolute;
+    top:-8px;
+    right:-8px;
+
+    width:18px;
+    height:18px;
+
+    border-radius:50%;
+
+    background:red;
+    color:white;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    font-size:11px;
+
+}
+
+.notification-box{
+
+    position:absolute;
+
+    right:0;
+    top:38px;
+
+    width:270px;
+
+    background:white;
+
+    border-radius:10px;
+
+    padding:15px;
+
+    box-shadow:0 8px 20px rgba(0,0,0,.2);
+
+    z-index:999;
+
+}
+
+.notification-box h4{
+
+    color:#c62828;
+    margin-bottom:12px;
+
+}
+
+.notification-box p{
+
+    margin:10px 0;
+    font-size:14px;
+
+}
+
+.admin-icon{
+
+    font-size:30px;
+    color:#444;
+
+}
+
+.admin-name{
+
+    font-weight:bold;
+
+}
+
+.logout-btn{
+
+    border:none;
+
+    background:#c62828;
+
+    color:white;
+
+    padding:10px 18px;
+
+    border-radius:8px;
+
+    cursor:pointer;
+
+    font-weight:600;
+
+}
+
+.logout-btn:hover{
+
+    background:#9e1d1d;
+
+}

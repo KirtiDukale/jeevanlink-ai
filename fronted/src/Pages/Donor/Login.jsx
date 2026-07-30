@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { donorLogin } from "../../services/auth";
 import { useNavigate } from "react-router-dom";
 import "./Donor.css";
 
@@ -11,14 +12,17 @@ const Login = () => {
     password: "",
   });
 
+  const [loading, setLoading] = useState(false);
+
   const handleChange = (e) => {
-    setLoginData({
-      ...loginData,
+    setLoginData((prev) => ({
+      ...prev,
       [e.target.name]: e.target.value,
-    });
+    }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
+
     e.preventDefault();
 
     if (!loginData.email || !loginData.password) {
@@ -26,17 +30,41 @@ const Login = () => {
       return;
     }
 
-    console.log(loginData);
+    try {
 
-    // Temporary Login
-    localStorage.setItem("donorToken", "true");
+      setLoading(true);
 
-    // Direct Dashboard
-    navigate("/donor/dashboard");
+      await donorLogin(loginData);
+
+      // ❌ alert removed
+      // ✅ Direct Dashboard
+      navigate("/donor/dashboard");
+
+    } catch (error) {
+
+      console.error(error);
+
+      if (error.response) {
+        alert(
+          error.response.data.detail ||
+          "Invalid Email or Password"
+        );
+      } else {
+        alert("Server Connection Failed");
+      }
+
+    } finally {
+
+      setLoading(false);
+
+    }
+
   };
 
   return (
+
     <div className="login-container">
+
       <div className="login-card">
 
         <h2>🩸 Donor Login</h2>
@@ -61,15 +89,21 @@ const Login = () => {
             required
           />
 
-          <button type="submit">
-            Login
+          <button
+            type="submit"
+            disabled={loading}
+          >
+            {loading ? "Logging In..." : "Login"}
           </button>
 
         </form>
 
       </div>
+
     </div>
+
   );
+
 };
 
 export default Login;

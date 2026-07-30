@@ -1,35 +1,59 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { adminLogin } from "../../Services/auth";
+import { toast } from "react-toastify";
 import "./admin.css";
 
 function Login() {
 
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
 
     e.preventDefault();
 
     setLoading(true);
     setError("");
 
-    // Dummy Login
+    if (!username || !password) {
+      setError("Please enter Username and Password");
+      setLoading(false);
+      return;
+    }
 
-    setTimeout(() => {
+    try {
 
-      localStorage.setItem("adminToken", "dummy-token");
+      await adminLogin({
+        username,
+        password,
+      });
 
+      // Success Toast
+      toast.success("✅ Admin Login Successful");
+
+      // Open Dashboard Immediately
       navigate("/admin/dashboard");
+
+    } catch (err) {
+
+      console.error(err);
+
+      setError(
+        err.response?.data?.detail ||
+        "Invalid Username or Password"
+      );
+
+    } finally {
 
       setLoading(false);
 
-    }, 1000);
+    }
 
   };
 
@@ -47,13 +71,16 @@ function Login() {
           Welcome to JeevanLink Admin Panel
         </p>
 
-        <form className="login-form" onSubmit={handleLogin}>
+        <form
+          className="login-form"
+          onSubmit={handleLogin}
+        >
 
           <input
-            type="email"
-            placeholder="Enter Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            type="text"
+            placeholder="Enter Username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
             required
           />
 
@@ -74,6 +101,7 @@ function Login() {
           <button
             type="submit"
             className="login-btn"
+            disabled={loading}
           >
             {loading ? "Loading..." : "Login"}
           </button>

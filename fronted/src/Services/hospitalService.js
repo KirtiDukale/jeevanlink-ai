@@ -1,17 +1,16 @@
 import api from "./api";
 
-export const createEmergencyRequest = (data) => {
-  return api.post("/hospital/request", data);
+export const getHospitalDashboard = async () => {
+  const response = await api.get("/hospital/dashboard");
+  return response.data;
 };
 
-export const getEmergencyHistory = () => {
-  return api.get("/hospital/history");
+export const getHospitalProfile = async () => {
+  const response = await api.get("/hospital/profile");
+  return response.data;
 };
 
-export const getAssignedDonors = () => {
-  return api.get("/hospital/assigned");
-};
-
-export const completeDonation = (id) => {
-  return api.put(`/hospital/complete/${id}`);
+export const updateHospitalProfile = async (data) => {
+  const response = await api.put("/hospital/profile", data);
+  return response.data;
 };

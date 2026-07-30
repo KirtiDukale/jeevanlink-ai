@@ -5,6 +5,12 @@ import Navbar from "../../Components/Navbar/Navbar";
 import Sidebar from "../../Components/Sidebar/Sidebar";
 import Loader from "../../Components/Loader/Loader";
 
+import {
+  getHospitals,
+  approveHospital,
+  rejectHospital,
+} from "../../services/adminService";
+
 function VerifyHospitals() {
 
   const [loading, setLoading] = useState(false);
@@ -14,66 +20,87 @@ function VerifyHospitals() {
   const [hospitals, setHospitals] = useState([]);
 
   useEffect(() => {
+    loadHospitals();
+  }, []);
 
-    setLoading(true);
+  const loadHospitals = async () => {
 
-    setTimeout(() => {
+    try {
 
-      setHospitals([
-        {
-          id: 1,
-          name: "Ruby Hall Clinic",
-          city: "Pune",
-          email: "ruby@gmail.com",
-          status: "Pending",
-        },
-        {
-          id: 2,
-          name: "Apollo Hospital",
-          city: "Mumbai",
-          email: "apollo@gmail.com",
-          status: "Pending",
-        },
-        {
-          id: 3,
-          name: "Sahyadri Hospital",
-          city: "Nashik",
-          email: "sahyadri@gmail.com",
-          status: "Approved",
-        },
-      ]);
+      setLoading(true);
+
+      const data = await getHospitals();
+
+      setHospitals(data);
+
+    } catch (error) {
+
+      console.error(error);
+
+      alert("Failed to load hospitals.");
+
+    } finally {
 
       setLoading(false);
 
-    }, 600);
+    }
 
-  }, []);
-
-  const handleApprove = (id) => {
-    setHospitals(
-      hospitals.map((hospital) =>
-        hospital.id === id
-          ? { ...hospital, status: "Approved" }
-          : hospital
-      )
-    );
   };
 
-  const handleReject = (id) => {
-    setHospitals(
-      hospitals.map((hospital) =>
-        hospital.id === id
-          ? { ...hospital, status: "Rejected" }
-          : hospital
-      )
-    );
+  const handleApprove = async (id) => {
+
+    try {
+
+      await approveHospital(id);
+
+      alert("Hospital Approved Successfully");
+
+      loadHospitals();
+
+    } catch (error) {
+
+      console.error(error);
+
+      alert("Approval Failed");
+
+    }
+
   };
 
-  const filteredHospitals = hospitals.filter(
-    (hospital) =>
-      hospital.name.toLowerCase().includes(search.toLowerCase()) ||
-      hospital.city.toLowerCase().includes(search.toLowerCase())
-  );
+  const handleReject = async (id) => {
+
+    try {
+
+      await rejectHospital(id);
+
+      alert("Hospital Rejected Successfully");
+
+      loadHospitals();
+
+    } catch (error) {
+
+      console.error(error);
+
+      alert("Reject Failed");
+
+    }
+
+  };
+
+  const filteredHospitals = hospitals.filter((hospital) => {
+
+    const hospitalName =
+      hospital.hospital_name?.toLowerCase() || "";
+
+    const city =
+      hospital.city?.toLowerCase() || "";
+
+    return (
+      hospitalName.includes(search.toLowerCase()) ||
+      city.includes(search.toLowerCase())
+    );
+
+  });
 
   if (loading) return <Loader />;
 
@@ -92,10 +119,16 @@ function VerifyHospitals() {
           <div>
 
             <h1 className="page-title">
+
               Verify Hospitals
+
             </h1>
 
-            <p>Total Hospitals : {filteredHospitals.length}</p>
+            <p>
+
+              Total Hospitals : {filteredHospitals.length}
+
+            </p>
 
           </div>
 
@@ -104,7 +137,7 @@ function VerifyHospitals() {
             placeholder="Search Hospital..."
             className="search-box"
             value={search}
-            onChange={(e)=>setSearch(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
           />
 
         </div>
@@ -118,10 +151,17 @@ function VerifyHospitals() {
               <tr>
 
                 <th>ID</th>
+
                 <th>Hospital</th>
-                <th>City</th>
+
+                <th>Registration No.</th>
+
                 <th>Email</th>
+
+                <th>Mobile</th>
+
                 <th>Status</th>
+
                 <th>Action</th>
 
               </tr>
@@ -130,59 +170,84 @@ function VerifyHospitals() {
 
             <tbody>
 
-              {filteredHospitals.map((hospital)=>(
+              {filteredHospitals.length === 0 ? (
 
-                <tr key={hospital.id}>
+                <tr>
 
-                  <td>{hospital.id}</td>
-
-                  <td>{hospital.name}</td>
-
-                  <td>{hospital.city}</td>
-
-                  <td>{hospital.email}</td>
-
-                  <td>
-
-                    <span
-                      className={
-                        hospital.status==="Approved"
-                          ? "approved"
-                          : hospital.status==="Rejected"
-                          ? "rejected"
-                          : "pending"
-                      }
-                    >
-                      {hospital.status}
-                    </span>
-
-                  </td>
-
-                  <td>
-
-                <div className="action-buttons">
-
-                  <button
-                      className="approve-btn"
-                      onClick={() => handleApprove(hospital.id)}
+                  <td
+                    colSpan="7"
+                    style={{ textAlign: "center" }}
                   >
-                  Accept
-                  </button>
 
-                  <button
-                  className="reject-btn"
-                  onClick={() => handleReject(hospital.id)}
-                  >
-                Reject
-                </button>
-
-            </div>
+                    No Hospitals Found
 
                   </td>
 
                 </tr>
 
-              ))}
+              ) : (
+
+                filteredHospitals.map((hospital) => (
+
+                  <tr key={hospital.id}>
+
+                    <td>{hospital.id}</td>
+
+                    <td>{hospital.hospital_name}</td>
+
+                    <td>{hospital.registration_number}</td>
+
+                    <td>{hospital.email}</td>
+
+                    <td>{hospital.mobile}</td>
+
+                    <td>
+
+                      <span
+                        className={
+                          hospital.status === "Approved"
+                            ? "approved"
+                            : hospital.status === "Rejected"
+                            ? "rejected"
+                            : "pending"
+                        }
+                      >
+                        {hospital.status}
+                      </span>
+
+                    </td>
+
+                    <td>
+
+                      <div className="action-buttons">
+
+                        <button
+                          className="approve-btn"
+                          onClick={() =>
+                            handleApprove(hospital.id)
+                          }
+                        >
+                          Approve
+                        </button>
+
+                        <button
+                          className="reject-btn"
+                          onClick={() =>
+                            handleReject(hospital.id)
+                          }
+                        >
+                          Reject
+                        </button>
+
+                      </div>
+
+                    </td>
+
+                  </tr>
+
+                ))
+
+              )}
 
             </tbody>
 

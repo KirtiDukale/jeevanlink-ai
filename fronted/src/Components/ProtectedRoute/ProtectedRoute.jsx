@@ -2,11 +2,9 @@ import { Navigate } from "react-router-dom";
 
 function ProtectedRoute({ children }) {
 
-  const adminToken = localStorage.getItem("adminToken");
-  const donorToken = localStorage.getItem("donorToken");
-  const hospitalToken = localStorage.getItem("hospitalToken");
+  const token = localStorage.getItem("token");
 
-  if (!adminToken && !donorToken && !hospitalToken) {
+  if (!token) {
     return <Navigate to="/" replace />;
   }
 

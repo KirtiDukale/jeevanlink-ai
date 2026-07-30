@@ -1,16 +1,18 @@
 import { useState } from "react";
 import Sidebar from "../../Components/Sidebar/Sidebar";
+import { createEmergencyRequest } from "../../Services/emergencyService";
 import "./hospital.css";
 
 function CreateRequest() {
+
   const [request, setRequest] = useState({
     patientName: "",
     bloodGroup: "",
     units: "",
+    hospitalAddress: "",
+    city: "",
+    area: "",
     priority: "",
-    requiredBefore: "",
-    contactNumber: "",
-    reason: "",
   });
 
   const handleChange = (e) => {
@@ -20,39 +22,66 @@ function CreateRequest() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
+
     e.preventDefault();
 
     if (
       !request.patientName ||
       !request.bloodGroup ||
       !request.units ||
-      !request.priority ||
-      !request.requiredBefore ||
-      !request.contactNumber ||
-      !request.reason
+      !request.hospitalAddress ||
+      !request.city ||
+      !request.area ||
+      !request.priority
     ) {
       alert("Please fill all fields.");
       return;
     }
 
-    console.log(request);
+    try {
 
-    alert("Emergency Request Created Successfully!");
+      const payload = {
+        patient_name: request.patientName,
+        blood_group: request.bloodGroup,
+        units_required: Number(request.units),
+        hospital_address: request.hospitalAddress,
+        city: request.city,
+        area: request.area,
+        priority: request.priority,
+      };
 
-    setRequest({
-      patientName: "",
-      bloodGroup: "",
-      units: "",
-      priority: "",
-      requiredBefore: "",
-      contactNumber: "",
-      reason: "",
-    });
+      const response = await createEmergencyRequest(payload);
+
+      alert(response.message || "Emergency Request Created Successfully");
+
+      setRequest({
+        patientName: "",
+        bloodGroup: "",
+        units: "",
+        hospitalAddress: "",
+        city: "",
+        area: "",
+        priority: "",
+      });
+
+    } catch (error) {
+
+      console.error(error);
+
+      alert(
+        error.response?.data?.detail ||
+        "Failed to Create Emergency Request"
+      );
+
+    }
+
   };
 
   return (
+
     <div className="dashboard-container">
+
       <Sidebar role="hospital" />
 
       <div className="dashboard-content">
@@ -69,22 +98,24 @@ function CreateRequest() {
               placeholder="Patient Name"
               value={request.patientName}
               onChange={handleChange}
+              required
             />
 
             <select
               name="bloodGroup"
               value={request.bloodGroup}
               onChange={handleChange}
+              required
             >
               <option value="">Select Blood Group</option>
-              <option>A+</option>
-              <option>A-</option>
-              <option>B+</option>
-              <option>B-</option>
-              <option>AB+</option>
-              <option>AB-</option>
-              <option>O+</option>
-              <option>O-</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
             </select>
 
             <input
@@ -93,43 +124,50 @@ function CreateRequest() {
               placeholder="Units Required"
               value={request.units}
               onChange={handleChange}
+              required
+            />
+
+            <input
+              type="text"
+              name="hospitalAddress"
+              placeholder="Hospital Address"
+              value={request.hospitalAddress}
+              onChange={handleChange}
+              required
+            />
+
+            <input
+              type="text"
+              name="city"
+              placeholder="City"
+              value={request.city}
+              onChange={handleChange}
+              required
+            />
+
+            <input
+              type="text"
+              name="area"
+              placeholder="Area"
+              value={request.area}
+              onChange={handleChange}
+              required
             />
 
             <select
               name="priority"
               value={request.priority}
               onChange={handleChange}
+              required
             >
               <option value="">Select Priority</option>
-              <option>High</option>
-              <option>Medium</option>
-              <option>Low</option>
+              <option value="HIGH">HIGH</option>
+              <option value="MEDIUM">MEDIUM</option>
+              <option value="LOW">LOW</option>
             </select>
 
-            <input
-              type="date"
-              name="requiredBefore"
-              value={request.requiredBefore}
-              onChange={handleChange}
-            />
-
-            <input
-              type="tel"
-              name="contactNumber"
-              placeholder="Hospital Contact Number"
-              value={request.contactNumber}
-              onChange={handleChange}
-            />
-
-            <textarea
-              name="reason"
-              placeholder="Reason for Blood Requirement"
-              value={request.reason}
-              onChange={handleChange}
-            />
-
             <button type="submit">
-              Submit Request
+              Create Emergency Request
             </button>
 
           </form>
@@ -137,8 +175,11 @@ function CreateRequest() {
         </div>
 
       </div>
+
     </div>
+
   );
+
 }
 
 export default CreateRequest;

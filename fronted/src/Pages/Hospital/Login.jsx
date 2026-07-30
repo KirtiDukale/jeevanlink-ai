@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import { hospitalLogin } from "../../Services/auth";
 import "./hospital.css";
 
 function Login() {
@@ -13,38 +15,63 @@ function Login() {
   });
 
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
 
     const { name, value, type, checked } = e.target;
 
-    setLoginData({
-      ...loginData,
+    setLoginData((prev) => ({
+      ...prev,
       [name]: type === "checkbox" ? checked : value,
-    });
+    }));
 
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
 
     e.preventDefault();
 
     if (!loginData.email || !loginData.password) {
-      alert("Please enter Email and Password.");
+
+      toast.error("Please enter Email and Password.");
+
       return;
+
     }
 
-    console.log(loginData);
+    try {
 
-    // Temporary Login
-    localStorage.setItem("hospitalToken", "true");
+      setLoading(true);
 
-    // Direct Dashboard
-    navigate("/hospital/dashboard");
+      await hospitalLogin({
+        email: loginData.email,
+        password: loginData.password,
+      });
+
+      toast.success("Hospital Login Successful");
+
+      navigate("/hospital/dashboard");
+
+    } catch (error) {
+
+      console.error(error);
+
+      toast.error(
+        error.response?.data?.detail ||
+        "Invalid Email or Password"
+      );
+
+    } finally {
+
+      setLoading(false);
+
+    }
 
   };
 
   return (
+
     <div className="login-container">
 
       <div className="login-card">
@@ -102,8 +129,11 @@ function Login() {
 
           </div>
 
-          <button type="submit">
-            Login
+          <button
+            type="submit"
+            disabled={loading}
+          >
+            {loading ? "Logging In..." : "Login"}
           </button>
 
         </form>
@@ -111,7 +141,9 @@ function Login() {
       </div>
 
     </div>
+
   );
+
 }
 
 export default Login;

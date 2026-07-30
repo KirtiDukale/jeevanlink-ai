@@ -23,13 +23,16 @@ def get_db():
 
 security = HTTPBearer()
 
-
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     token = credentials.credentials
 
+    print("Received Token:", token)
+
     payload = verify_token(token)
+
+    print("Decoded Payload:", payload)
 
     if payload is None:
         raise HTTPException(

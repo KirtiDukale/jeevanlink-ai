@@ -1,36 +1,52 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { getDonationHistory } from "../../services/donorService";
 import "./Donor.css";
 
 const DonationHistory = () => {
 
-  const donationHistory = [
-    {
-      id: 1,
-      hospital: "Ruby Hall Clinic",
-      bloodGroup: "O+",
-      date: "12-05-2026",
-      units: 1,
-      status: "Completed",
-    },
-    {
-      id: 2,
-      hospital: "Sahyadri Hospital",
-      bloodGroup: "O+",
-      date: "18-03-2026",
-      units: 1,
-      status: "Completed",
-    },
-    {
-      id: 3,
-      hospital: "City Hospital",
-      bloodGroup: "O+",
-      date: "10-01-2026",
-      units: 1,
-      status: "Pending",
-    },
-  ];
+  const [history, setHistory] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchHistory();
+  }, []);
+
+  const fetchHistory = async () => {
+
+    try {
+
+      const data = await getDonationHistory();
+
+      setHistory(Array.isArray(data) ? data : []);
+
+    } catch (error) {
+
+      console.error(error);
+
+      // Alert काढला आहे
+
+      setHistory([]);
+
+    } finally {
+
+      setLoading(false);
+
+    }
+
+  };
+
+  if (loading) {
+
+    return (
+      <div className="history-container">
+        <h2>Loading...</h2>
+      </div>
+    );
+
+  }
 
   return (
+
     <div className="history-container">
 
       <div className="history-card">
@@ -42,49 +58,65 @@ const DonationHistory = () => {
           <thead>
 
             <tr>
+
               <th>ID</th>
-              <th>Hospital</th>
-              <th>Blood Group</th>
-              <th>Date</th>
-              <th>Units</th>
+              <th>Donation Date</th>
               <th>Status</th>
+
             </tr>
 
           </thead>
 
           <tbody>
 
-            {donationHistory.map((item) => (
+            {history.length === 0 ? (
 
-              <tr key={item.id}>
+              <tr>
 
-                <td>{item.id}</td>
-
-                <td>{item.hospital}</td>
-
-                <td>{item.bloodGroup}</td>
-
-                <td>{item.date}</td>
-
-                <td>{item.units}</td>
-
-                <td>
-
-                  <span
-                    className={
-                      item.status === "Completed"
-                        ? "completed"
-                        : "pending"
-                    }
-                  >
-                    {item.status}
-                  </span>
-
+                <td
+                  colSpan="3"
+                  style={{ textAlign: "center" }}
+                >
+                  No Donation History Found
                 </td>
 
               </tr>
 
-            ))}
+            ) : (
+
+              history.map((item) => (
+
+                <tr key={item.id}>
+
+                  <td>{item.id}</td>
+
+                  <td>
+                    {item.donation_date
+                      ? new Date(
+                          item.donation_date
+                        ).toLocaleDateString()
+                      : "-"}
+                  </td>
+
+                  <td>
+
+                    <span
+                      className={
+                        item.status === "Completed"
+                          ? "completed"
+                          : "pending"
+                      }
+                    >
+                      {item.status}
+                    </span>
+
+                  </td>
+
+                </tr>
+
+              ))
+
+            )}
 
           </tbody>
 
@@ -93,7 +125,9 @@ const DonationHistory = () => {
       </div>
 
     </div>
+
   );
+
 };
 
 export default DonationHistory;

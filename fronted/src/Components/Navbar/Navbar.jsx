@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { FaTint } from "react-icons/fa";
 import {
   FaBars,
   FaBell,
@@ -10,17 +9,28 @@ import "./Navbar.css";
 
 const Navbar = () => {
 
-  const location = useLocation();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [showNotification, setShowNotification] = useState(false);
 
-  // Check if current page is Admin
+  const token = localStorage.getItem("token");
+  const role = localStorage.getItem("role");
+
+  const isLoggedIn = !!token;
+
   const isAdminPage = location.pathname.startsWith("/admin");
+  const isDonorPage = location.pathname.startsWith("/donor");
 
   const logout = () => {
+
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    localStorage.removeItem("hospitalToken");
     localStorage.removeItem("adminToken");
-    navigate("/admin/login");
+
+    navigate("/");
+
   };
 
   const today = new Date().toLocaleDateString("en-IN", {
@@ -30,12 +40,14 @@ const Navbar = () => {
     year: "numeric",
   });
 
-  // ===========================
-  // ADMIN NAVBAR
-  // ===========================
+  /* ==========================
+     ADMIN NAVBAR
+  ========================== */
 
   if (isAdminPage) {
+
     return (
+
       <nav className="admin-navbar">
 
         <div className="admin-left">
@@ -60,6 +72,7 @@ const Navbar = () => {
               setShowNotification(!showNotification)
             }
           >
+
             <FaBell className="bell" />
 
             <span className="badge">3</span>
@@ -71,9 +84,7 @@ const Navbar = () => {
                 <h4>Notifications</h4>
 
                 <p>🩸 New Emergency Blood Request</p>
-
-                <p>👥 12 New Donors Registered</p>
-
+                <p>👥 New Donors Registered</p>
                 <p>🏥 Hospital Registration Pending</p>
 
               </div>
@@ -81,12 +92,6 @@ const Navbar = () => {
             )}
 
           </div>
-
-          <FaUserCircle className="admin-icon" />
-
-          <span className="admin-name">
-            Admin
-          </span>
 
           <button
             className="logout-btn"
@@ -98,12 +103,14 @@ const Navbar = () => {
         </div>
 
       </nav>
+
     );
+
   }
 
-  // ===========================
-  // NORMAL WEBSITE NAVBAR
-  // ===========================
+  /* ==========================
+     WEBSITE NAVBAR
+  ========================== */
 
   return (
 
@@ -128,38 +135,88 @@ const Navbar = () => {
         </li>
 
         <li>
-          <Link to="/donor/login">Donor</Link>
+          <Link to="/donor/dashboard">
+            Donor
+          </Link>
         </li>
 
         <li>
-          <Link to="/hospital/login">Hospital</Link>
+          <Link to="/hospital/register">
+            Hospital
+          </Link>
         </li>
 
         <li>
-          <Link to="/admin/login">Admin</Link>
+          <Link to="/admin/login">
+            Admin
+          </Link>
         </li>
 
       </ul>
 
       <div className="nav-buttons">
 
-        <Link to="/donor/login">
-          <button className="login-btn">
-            Login
-          </button>
-        </Link>
+        {/* Donor Dashboard वर कोणतेही Login/Register/Logout दाखवू नको */}
 
-        <Link to="/donor/register">
-          <button className="register-btn">
-            Register
-          </button>
-        </Link>
+        {isDonorPage ? null : !isLoggedIn ? (
+
+          <>
+
+            <Link to="/hospital/login">
+              <button className="login-btn">
+                Login
+              </button>
+            </Link>
+
+            <Link to="/hospital/register">
+              <button className="register-btn">
+                Register
+              </button>
+            </Link>
+
+          </>
+
+        ) : (
+
+          <>
+
+            {role === "hospital" && (
+
+              <Link
+                to="/hospital/profile"
+                className="profile-link"
+              >
+
+                <FaUserCircle
+                  className="profile-icon"
+                  size={28}
+                />
+
+              </Link>
+
+            )}
+
+            {role !== "donor" && (
+
+              <button
+                className="logout-btn"
+                onClick={logout}
+              >
+                Logout
+              </button>
+
+            )}
+
+          </>
+
+        )}
 
       </div>
 
     </nav>
 
   );
+
 };
 
 export default Navbar;

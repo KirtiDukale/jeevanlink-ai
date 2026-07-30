@@ -1,21 +1,65 @@
 import api from "./api";
 
-export const donorLogin = (data) => {
-  return api.post("/donor/login", data);
+/* ==========================================
+   DONOR AUTH
+========================================== */
+
+export const donorRegister = async (data) => {
+  const response = await api.post("/auth/donor/register", data);
+  return response.data;
 };
 
-export const donorRegister = (data) => {
-  return api.post("/donor/register", data);
+export const donorLogin = async (data) => {
+  const response = await api.post("/auth/donor/login", data);
+
+  if (response.data.access_token) {
+    localStorage.setItem("token", response.data.access_token);
+    localStorage.setItem("role", "donor");
+  }
+
+  return response.data;
 };
 
-export const hospitalLogin = (data) => {
-  return api.post("/hospital/login", data);
+/* ==========================================
+   HOSPITAL AUTH
+========================================== */
+
+export const hospitalRegister = async (data) => {
+  const response = await api.post("/auth/hospital/register", data);
+  return response.data;
 };
 
-export const hospitalRegister = (data) => {
-  return api.post("/hospital/register", data);
+export const hospitalLogin = async (data) => {
+  const response = await api.post("/auth/hospital/login", data);
+
+  if (response.data.access_token) {
+    localStorage.setItem("token", response.data.access_token);
+    localStorage.setItem("role", "hospital");
+  }
+
+  return response.data;
 };
 
-export const adminLogin = (data) => {
-  return api.post("/admin/login", data);
+/* ==========================================
+   ADMIN AUTH
+========================================== */
+
+export const adminLogin = async (data) => {
+  const response = await api.post("/auth/admin/login", data);
+
+  if (response.data.access_token) {
+    localStorage.setItem("token", response.data.access_token);
+    localStorage.setItem("role", "admin");
+  }
+
+  return response.data;
+};
+
+/* ==========================================
+   LOGOUT
+========================================== */
+
+export const logout = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("role");
 };

@@ -1,37 +1,128 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import {
+  getDonorProfile,
+  updateDonorProfile,
+} from "../../services/donorService";
 import "./Donor.css";
 
 const Profile = () => {
 
   const [profile, setProfile] = useState({
-    fullName: "Shravani Kumbhar",
-    age: 20,
-    gender: "Female",
-    bloodGroup: "O+",
-    weight: 55,
-    phone: "9876543210",
-    email: "shravani@gmail.com",
-    city: "Pune",
-    address: "Wagholi, Pune",
-    availability: "Available",
+    name: "",
+    email: "",
+    mobile: "",
+    address: "",
+    working_address: "",
+    area: "",
+    city: "",
+    pincode: "",
+    blood_group: "",
+    age: "",
+    weight: "",
+    disease: "",
+    status: "",
+    is_available: false,
+    last_donation_date: "",
+    created_at: "",
   });
 
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchProfile();
+  }, []);
+
+  const fetchProfile = async () => {
+
+    try {
+
+      const data = await getDonorProfile();
+
+      setProfile({
+        name: data.name || "",
+        email: data.email || "",
+        mobile: data.mobile || "",
+        address: data.address || "",
+        working_address: data.working_address || "",
+        area: data.area || "",
+        city: data.city || "",
+        pincode: data.pincode || "",
+        blood_group: data.blood_group || "",
+        age: data.age || "",
+        weight: data.weight || "",
+        disease: data.disease || "",
+        status: data.status || "",
+        is_available: data.is_available ?? false,
+        last_donation_date: data.last_donation_date || "",
+        created_at: data.created_at || "",
+      });
+
+    } catch (error) {
+
+      console.error(error);
+
+    } finally {
+
+      setLoading(false);
+
+    }
+
+  };
+
   const handleChange = (e) => {
+
     setProfile({
       ...profile,
       [e.target.name]: e.target.value,
     });
+
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
+
     e.preventDefault();
 
-    console.log(profile);
+    try {
 
-    alert("Profile Updated Successfully");
+      await updateDonorProfile({
+
+        name: profile.name,
+        mobile: profile.mobile,
+        address: profile.address,
+        working_address: profile.working_address,
+        city: profile.city,
+        pincode: profile.pincode,
+        blood_group: profile.blood_group,
+        age: Number(profile.age),
+        weight: Number(profile.weight),
+        disease: profile.disease,
+
+      });
+
+      alert("Profile Updated Successfully");
+
+    } catch (error) {
+
+      console.error(error);
+
+      alert("Profile Update Failed");
+
+    }
+
   };
 
+  if (loading) {
+
+    return (
+      <h2 style={{ textAlign: "center", marginTop: "100px" }}>
+        Loading...
+      </h2>
+    );
+
+  }
+
   return (
+
     <div className="profile-container">
 
       <div className="profile-card">
@@ -42,77 +133,145 @@ const Profile = () => {
 
           <input
             type="text"
-            name="fullName"
-            value={profile.fullName}
+            name="name"
+            placeholder="Name"
+            value={profile.name}
+            onChange={handleChange}
+          />
+
+          <input
+            type="email"
+            value={profile.email}
+            disabled
+          />
+
+          <input
+            type="text"
+            name="mobile"
+            placeholder="Mobile"
+            value={profile.mobile}
+            onChange={handleChange}
+          />
+
+          <textarea
+            name="address"
+            placeholder="Address"
+            value={profile.address}
+            onChange={handleChange}
+          />
+
+          <input
+            type="text"
+            name="working_address"
+            placeholder="Working Address"
+            value={profile.working_address}
+            onChange={handleChange}
+          />
+
+          {/* Area (Read Only) */}
+
+          <input
+            type="text"
+            value={profile.area}
+            placeholder="Area"
+            disabled
+          />
+
+          <input
+            type="text"
+            name="city"
+            placeholder="City"
+            value={profile.city}
+            onChange={handleChange}
+          />
+
+          <input
+            type="text"
+            name="pincode"
+            placeholder="Pincode"
+            value={profile.pincode}
+            onChange={handleChange}
+          />
+
+          <input
+            type="text"
+            name="blood_group"
+            placeholder="Blood Group"
+            value={profile.blood_group}
             onChange={handleChange}
           />
 
           <input
             type="number"
             name="age"
+            placeholder="Age"
             value={profile.age}
-            onChange={handleChange}
-          />
-
-          <select
-            name="gender"
-            value={profile.gender}
-            onChange={handleChange}
-          >
-            <option>Male</option>
-            <option>Female</option>
-            <option>Other</option>
-          </select>
-
-          <input
-            type="text"
-            name="bloodGroup"
-            value={profile.bloodGroup}
             onChange={handleChange}
           />
 
           <input
             type="number"
             name="weight"
+            placeholder="Weight"
             value={profile.weight}
             onChange={handleChange}
           />
 
           <input
             type="text"
-            name="phone"
-            value={profile.phone}
+            name="disease"
+            placeholder="Disease"
+            value={profile.disease}
             onChange={handleChange}
           />
 
-          <input
-            type="email"
-            name="email"
-            value={profile.email}
-            onChange={handleChange}
-          />
+          {/* Status */}
 
           <input
             type="text"
-            name="city"
-            value={profile.city}
-            onChange={handleChange}
+            value={profile.status}
+            disabled
           />
 
-          <textarea
-            name="address"
-            value={profile.address}
-            onChange={handleChange}
-          ></textarea>
+          {/* Availability */}
 
-          <select
-            name="availability"
-            value={profile.availability}
-            onChange={handleChange}
-          >
-            <option>Available</option>
-            <option>Not Available</option>
-          </select>
+          <input
+            type="text"
+            value={
+              profile.is_available
+                ? "Available"
+                : "Unavailable"
+            }
+            disabled
+          />
+
+          {/* Last Donation */}
+
+          <input
+            type="text"
+            value={
+              profile.last_donation_date
+                ? new Date(
+                    profile.last_donation_date
+                  ).toLocaleDateString()
+                : "No Donation Yet"
+            }
+            disabled
+          />
+
+          {/* Registered Date */}
+
+          <input
+            type="text"
+            value={
+              profile.created_at
+                ? new Date(
+                    profile.created_at
+                  ).toLocaleDateString()
+                : "-"
+            }
+            disabled
+          />
 
           <button type="submit">
             Save Changes
@@ -123,7 +282,9 @@ const Profile = () => {
       </div>
 
     </div>
+
   );
+
 };
 
 export default Profile;

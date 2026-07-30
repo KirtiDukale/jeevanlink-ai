@@ -64,7 +64,7 @@ def update_profile(
     
     donor.pincode = donor_data.pincode
 
-    donor.blood_group = donor_data.blood_grou
+    donor.blood_group = donor_data.blood_group
     donor.age = donor_data.age
     donor.weight = donor_data.weight
     donor.disease = donor_data.disease

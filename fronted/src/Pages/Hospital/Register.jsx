@@ -1,85 +1,98 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { hospitalRegister } from "../../Services/auth";
+import "./hospital.css";
 
 function Register() {
+  const navigate = useNavigate();
+
   const [hospital, setHospital] = useState({
-    hospitalName: "",
+    hospital_name: "",
+    registration_number: "",
     email: "",
-    phone: "",
     password: "",
     confirmPassword: "",
+    mobile: "",
     address: "",
     city: "",
-    state: "",
-    pincode: "",
-    licenseNumber: "",
-    certificate: null,
+    license: "",
   });
+
+  const [loading, setLoading] = useState(false);
+
+  // ==========================
+  // Handle Input Change
+  // ==========================
 
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    setHospital({
-      ...hospital,
+    setHospital((prev) => ({
+      ...prev,
       [name]: value,
-    });
+    }));
   };
 
-  const handleFile = (e) => {
-    setHospital({
-      ...hospital,
-      certificate: e.target.files[0],
-    });
-  };
+  // ==========================
+  // Register Hospital
+  // ==========================
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (
-      !hospital.hospitalName ||
-      !hospital.email ||
-      !hospital.phone ||
-      !hospital.password ||
-      !hospital.confirmPassword ||
-      !hospital.address ||
-      !hospital.city ||
-      !hospital.state ||
-      !hospital.pincode ||
-      !hospital.licenseNumber ||
-      !hospital.certificate
-    ) {
-      alert("Please fill all fields.");
-      return;
-    }
-
     if (hospital.password !== hospital.confirmPassword) {
-      alert("Passwords do not match.");
+      alert("Passwords do not match");
       return;
     }
 
-    console.log(hospital);
+    try {
+      setLoading(true);
 
-    alert("Hospital Registered Successfully!");
+      const payload = {
+        hospital_name: hospital.hospital_name,
+        registration_number: hospital.registration_number,
+        email: hospital.email,
+        password: hospital.password,
+        mobile: hospital.mobile,
+        address: hospital.address,
+        city: hospital.city,
+        license: hospital.license,
+      };
 
-    setHospital({
-      hospitalName: "",
-      email: "",
-      phone: "",
-      password: "",
-      confirmPassword: "",
-      address: "",
-      city: "",
-      state: "",
-      pincode: "",
-      licenseNumber: "",
-      certificate: null,
-    });
+      await hospitalRegister(payload);
 
-    e.target.reset();
+      alert("✅ Hospital Registered Successfully");
+
+      navigate("/hospital/login");
+    } catch (error) {
+      console.log(error);
+
+      alert(
+        error.response?.data?.detail ||
+        "Hospital Registration Failed"
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="register-container">
+
       <div className="register-card">
+
+        {/* Top Login Button */}
+
+        <div className="register-top">
+
+          <button
+            className="login-top-btn"
+            onClick={() => navigate("/hospital/login")}
+          >
+            Login
+          </button>
+
+        </div>
 
         <h2>🏥 Hospital Registration</h2>
 
@@ -87,34 +100,38 @@ function Register() {
 
           <input
             type="text"
-            name="hospitalName"
+            name="hospital_name"
             placeholder="Hospital Name"
-            value={hospital.hospitalName}
+            value={hospital.hospital_name}
             onChange={handleChange}
+            required
+          />
+
+          <input
+            type="text"
+            name="registration_number"
+            placeholder="Hospital Registration Number"
+            value={hospital.registration_number}
+            onChange={handleChange}
+            required
           />
 
           <input
             type="email"
             name="email"
-            placeholder="Email"
+            placeholder="Email Address"
             value={hospital.email}
             onChange={handleChange}
-          />
-
-          <input
-            type="tel"
-            name="phone"
-            placeholder="Phone Number"
-            value={hospital.phone}
-            onChange={handleChange}
+            required
           />
 
           <input
             type="password"
             name="password"
-            placeholder="Password"
+            placeholder="Create Password"
             value={hospital.password}
             onChange={handleChange}
+            required
           />
 
           <input
@@ -123,13 +140,24 @@ function Register() {
             placeholder="Confirm Password"
             value={hospital.confirmPassword}
             onChange={handleChange}
+            required
+          />
+
+          <input
+            type="text"
+            name="mobile"
+            placeholder="Mobile Number"
+            value={hospital.mobile}
+            onChange={handleChange}
+            required
           />
 
           <textarea
             name="address"
-            placeholder="Address"
+            placeholder="Hospital Address"
             value={hospital.address}
             onChange={handleChange}
+            required
           />
 
           <input
@@ -138,45 +166,29 @@ function Register() {
             placeholder="City"
             value={hospital.city}
             onChange={handleChange}
+            required
           />
 
           <input
             type="text"
-            name="state"
-            placeholder="State"
-            value={hospital.state}
+            name="license"
+            placeholder="Hospital License Number"
+            value={hospital.license}
             onChange={handleChange}
+            required
           />
 
-          <input
-            type="text"
-            name="pincode"
-            placeholder="Pincode"
-            value={hospital.pincode}
-            onChange={handleChange}
-          />
-
-          <input
-            type="text"
-            name="licenseNumber"
-            placeholder="License Number"
-            value={hospital.licenseNumber}
-            onChange={handleChange}
-          />
-
-          <label>Upload Registration Certificate</label>
-
-          <input
-            type="file"
-            onChange={handleFile}
-          />
-
-          <button type="submit">
-            Register Hospital
+          <button
+            type="submit"
+            disabled={loading}
+          >
+            {loading ? "Registering..." : "Register Hospital"}
           </button>
 
         </form>
+
       </div>
+
     </div>
   );
 }

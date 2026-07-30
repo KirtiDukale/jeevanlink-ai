@@ -1,12 +1,8 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
 import Navbar from "../../Components/Navbar/Navbar";
 import "./Home.css";
 
 const Home = () => {
-
-  const navigate = useNavigate();
-
   return (
     <>
       <Navbar />
@@ -27,24 +23,6 @@ const Home = () => {
             through a fast, smart and reliable emergency blood
             management platform.
           </p>
-
-          <div className="hero-buttons">
-
-            <button
-              className="primary-btn"
-              onClick={() => navigate("/donor/register")}
-            >
-              Become a Donor
-            </button>
-
-            <button
-              className="secondary-btn"
-              onClick={() => navigate("/hospital/login")}
-            >
-              Emergency Request
-            </button>
-
-          </div>
 
         </div>
 

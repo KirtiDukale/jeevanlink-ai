@@ -5,186 +5,227 @@ import Navbar from "../../Components/Navbar/Navbar";
 import Sidebar from "../../Components/Sidebar/Sidebar";
 import Loader from "../../Components/Loader/Loader";
 
+import { getDonors } from "../../services/adminService";
+
 function DonorList() {
 
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
-    const [search, setSearch] = useState("");
-    const [donors, setDonors] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [donors, setDonors] = useState([]);
 
-    useEffect(() => {
+  useEffect(() => {
+    loadDonors();
+  }, []);
 
-        setLoading(true);
+  const loadDonors = async () => {
 
-        setTimeout(() => {
+    try {
 
-            setDonors([
+      setLoading(true);
 
-                {
-                    id: 1,
-                    name: "Rahul Sharma",
-                    bloodGroup: "A+",
-                    city: "Pune",
-                    mobile: "9876543210",
-                    status: "Active"
-                },
+      const data = await getDonors();
 
-                {
-                    id: 2,
-                    name: "Ali Khan",
-                    bloodGroup: "O+",
-                    city: "Mumbai",
-                    mobile: "9988776655",
-                    status: "Active"
-                },
+      setDonors(data);
 
-                {
-                    id: 3,
-                    name: "Priya Patil",
-                    bloodGroup: "B+",
-                    city: "Nashik",
-                    mobile: "9123456789",
-                    status: "Inactive"
-                }
+    } catch (err) {
 
-            ]);
+      console.error(err);
 
-            setLoading(false);
+      setError("Failed to load donors.");
 
-        }, 500);
+    } finally {
 
-    }, []);
+      setLoading(false);
 
-    const filteredDonors = donors.filter((donor) =>
-        donor.name.toLowerCase().includes(search.toLowerCase()) ||
-        donor.city.toLowerCase().includes(search.toLowerCase()) ||
-        donor.bloodGroup.toLowerCase().includes(search.toLowerCase())
+    }
+
+  };
+
+  const handleView = (donor) => {
+
+    alert(
+`Name : ${donor.name}
+
+Email : ${donor.email}
+
+Mobile : ${donor.mobile}
+
+Blood Group : ${donor.blood_group}
+
+City : ${donor.city}
+
+Status : ${donor.status}`
     );
 
-    const deleteDonor = (id) => {
-        setDonors(donors.filter((donor) => donor.id !== id));
-    };
+  };
 
-    if (loading) return <Loader />;
+  const deleteDonor = () => {
 
-    if (error) return <h2>{error}</h2>;
+    alert("Delete API is not available in backend.");
+
+  };
+
+  const filteredDonors = donors.filter((donor) => {
+
+    const name = donor.name?.toLowerCase() || "";
+    const city = donor.city?.toLowerCase() || "";
+    const blood = donor.blood_group?.toLowerCase() || "";
 
     return (
+      name.includes(search.toLowerCase()) ||
+      city.includes(search.toLowerCase()) ||
+      blood.includes(search.toLowerCase())
+    );
 
-        <div className="admin-layout">
+  });
 
-            <Sidebar role="admin" />
+  if (loading) return <Loader />;
 
-            <div className="admin-content">
+  if (error) return <h2>{error}</h2>;
 
-                <Navbar />
+  return (
 
-                <div className="page-header">
+    <div className="admin-layout">
 
-                    <div>
+      <Sidebar role="admin" />
 
-                        <h1 className="page-title">
-                            Donor List
-                        </h1>
+      <div className="admin-content">
 
-                        <p>Total Donors : {filteredDonors.length}</p>
+        <Navbar />
 
-                    </div>
+        <div className="page-header">
 
-                    <input
-                        type="text"
-                        placeholder="Search Donor..."
-                        className="search-box"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                    />
+          <div>
 
-                </div>
+            <h1 className="page-title">
+              Donor List
+            </h1>
 
-                <div className="table-container">
+            <p>
+              Total Donors : {filteredDonors.length}
+            </p>
 
-                    <table>
+          </div>
 
-                        <thead>
-
-                            <tr>
-
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Blood</th>
-                                <th>City</th>
-                                <th>Mobile</th>
-                                <th>Status</th>
-                                <th>Action</th>
-
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            {filteredDonors.map((donor) => (
-
-                                <tr key={donor.id}>
-
-                                    <td>{donor.id}</td>
-
-                                    <td>{donor.name}</td>
-
-                                    <td>
-                                        <span className="blood-badge">
-                                            {donor.bloodGroup}
-                                        </span>
-                                    </td>
-
-                                    <td>{donor.city}</td>
-
-                                    <td>{donor.mobile}</td>
-
-                                    <td>
-
-                                        <span
-                                            className={
-                                                donor.status === "Active"
-                                                    ? "approved"
-                                                    : "rejected"
-                                            }
-                                        >
-                                            {donor.status}
-                                        </span>
-
-                                    </td>
-
-                                    <td>
-
-                                        <button className="approve-btn">
-                                            View
-                                        </button>
-
-                                        <button
-                                            className="reject-btn"
-                                            onClick={() => deleteDonor(donor.id)}
-                                        >
-                                            Delete
-                                        </button>
-
-                                    </td>
-
-                                </tr>
-
-                            ))}
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </div>
+          <input
+            type="text"
+            placeholder="Search Donor..."
+            className="search-box"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
 
         </div>
 
-    );
+        <div className="table-container">
+
+          <table>
+
+            <thead>
+
+              <tr>
+
+                <th>ID</th>
+                <th>Name</th>
+                <th>Blood Group</th>
+                <th>City</th>
+                <th>Mobile</th>
+                <th>Status</th>
+                <th>Action</th>
+
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              {filteredDonors.length === 0 ? (
+
+                <tr>
+
+                  <td
+                    colSpan="7"
+                    style={{ textAlign: "center" }}
+                  >
+                    No Donors Found
+                  </td>
+
+                </tr>
+
+              ) : (
+
+                filteredDonors.map((donor) => (
+
+                  <tr key={donor.id}>
+
+                    <td>{donor.id}</td>
+
+                    <td>{donor.name}</td>
+
+                    <td>
+
+                      <span className="blood-badge">
+
+                        {donor.blood_group}
+
+                      </span>
+
+                    </td>
+
+                    <td>{donor.city}</td>
+
+                    <td>{donor.mobile}</td>
+
+                    <td>
+
+                      <span
+                        className={
+                          donor.status === "Active"
+                            ? "approved"
+                            : "rejected"
+                        }
+                      >
+                        {donor.status}
+                      </span>
+
+                    </td>
+
+                    <td>
+
+                      <button
+                        className="approve-btn"
+                        onClick={() => handleView(donor)}
+                      >
+                        View
+                      </button>
+
+                      <button
+                        className="reject-btn"
+                        onClick={deleteDonor}
+                      >
+                        Delete
+                      </button>
+
+                    </td>
+
+                  </tr>
+
+                ))
+
+              )}
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  );
 
 }
 

@@ -1,81 +1,161 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { getCertificates } from "../../services/donorService";
 import "./Donor.css";
 
 const Certificate = () => {
 
-  const certificate = {
-    certificateId: "JL-2026-0001",
-    donorName: "Shravani Kumbhar",
-    hospital: "Ruby Hall Clinic",
-    bloodGroup: "O+",
-    donationDate: "15 July 2026",
+  const [certificates, setCertificates] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchCertificates();
+  }, []);
+
+  const fetchCertificates = async () => {
+
+    try {
+
+      const data = await getCertificates();
+
+      setCertificates(Array.isArray(data) ? data : []);
+
+    } catch (error) {
+
+      console.error(error);
+
+      // Alert काढला आहे
+
+      setCertificates([]);
+
+    } finally {
+
+      setLoading(false);
+
+    }
+
   };
 
-  const downloadCertificate = () => {
-    alert("Certificate download will be available after backend integration.");
+  const downloadCertificate = (pdfPath) => {
+
+    if (!pdfPath) {
+
+      console.log("Certificate PDF not available");
+
+      return;
+
+    }
+
+    window.open(
+      `http://127.0.0.1:8000/${pdfPath}`,
+      "_blank"
+    );
+
   };
 
   const printCertificate = () => {
     window.print();
   };
 
+  if (loading) {
+
+    return (
+
+      <div className="certificate-container">
+
+        <h2 style={{ textAlign: "center" }}>
+          Loading...
+        </h2>
+
+      </div>
+
+    );
+
+  }
+
   return (
+
     <div className="certificate-container">
 
       <div className="certificate-card">
 
-        <h1>Blood Donation Certificate</h1>
+        <h1>Blood Donation Certificates</h1>
 
-        <p>
-          This certificate is proudly awarded to
-        </p>
+        {certificates.length === 0 ? (
 
-        <h2>{certificate.donorName}</h2>
+          <p>No Certificates Available</p>
 
-        <p>
-          for successfully donating blood and helping save lives.
-        </p>
+        ) : (
 
-        <div className="certificate-details">
+          certificates.map((certificate) => (
 
-          <div>
-            <strong>Certificate ID</strong>
-            <p>{certificate.certificateId}</p>
-          </div>
+            <div
+              key={certificate.id}
+              className="certificate-details"
+              style={{ marginBottom: "30px" }}
+            >
 
-          <div>
-            <strong>Hospital</strong>
-            <p>{certificate.hospital}</p>
-          </div>
+              <div>
 
-          <div>
-            <strong>Blood Group</strong>
-            <p>{certificate.bloodGroup}</p>
-          </div>
+                <strong>Certificate ID</strong>
 
-          <div>
-            <strong>Donation Date</strong>
-            <p>{certificate.donationDate}</p>
-          </div>
+                <p>{certificate.certificate_id}</p>
 
-        </div>
+              </div>
 
-        <div className="certificate-buttons">
+              <div>
 
-          <button onClick={downloadCertificate}>
-            Download
-          </button>
+                <strong>Created At</strong>
 
-          <button onClick={printCertificate}>
-            Print
-          </button>
+                <p>
+                  {certificate.created_at
+                    ? new Date(
+                        certificate.created_at
+                      ).toLocaleDateString()
+                    : "-"}
+                </p>
 
-        </div>
+              </div>
+
+              <div>
+
+                <strong>PDF Path</strong>
+
+                <p>{certificate.pdf_path || "-"}</p>
+
+              </div>
+
+              <div className="certificate-buttons">
+
+                <button
+                  onClick={() =>
+                    downloadCertificate(certificate.pdf_path)
+                  }
+                >
+                  Download
+                </button>
+
+                <button
+                  onClick={printCertificate}
+                >
+                  Print
+                </button>
+
+              </div>
+
+              <hr />
+
+            </div>
+
+          ))
+
+        )}
 
       </div>
 
     </div>
+
   );
+
 };
 
 export default Certificate;

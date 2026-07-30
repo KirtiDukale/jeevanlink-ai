@@ -96,6 +96,7 @@ def hospital_register(
         password=hash_password(hospital.password),
         mobile=hospital.mobile,
         address=hospital.address,
+        city=hospital.city,
         license=hospital.license,
         status="Pending"
     )

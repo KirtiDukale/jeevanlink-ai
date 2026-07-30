@@ -9,6 +9,7 @@ from app.models.donor_response import DonorResponse
 from app.schemas.emergency import EmergencyCreate
 from app.services.ai_matching import find_matching_donors
 from app.services.email_service import send_email
+from app.services.hospital_suggestion import find_nearby_hospitals_with_blood
 
 BACKEND_URL = "http://127.0.0.1:8000"
 
@@ -46,6 +47,7 @@ def create_request(
         patient_name=request.patient_name,
         hospital_address=request.hospital_address,
         city=request.city,
+        area=request.area or "",
         priority=request.priority,
         status="OPEN"
     )
@@ -97,6 +99,20 @@ def search_donors(
     hospital = db.query(Hospital).filter(
     Hospital.id == emergency.hospital_id
 ).first()
+
+    if len(eligible_donors) == 0:
+        nearby = find_nearby_hospitals_with_blood(
+            emergency,
+            db
+        )
+
+        return {
+            "message": "No Eligible Donors Found",
+            "eligible_count": 0,
+            "notifications": [],
+            "nearby_hospitals": nearby,
+            "next_step": "Contact nearby hospitals or create a blood transfer request"
+        }
 
     notifications = []
 
@@ -164,9 +180,15 @@ def send_request(
     )
 
     if len(eligible_donors) == 0:
+        nearby = find_nearby_hospitals_with_blood(
+            emergency,
+            db
+        )
+
         return {
             "message": "No Eligible Donors Found",
-            "next_step": "Search Nearby Hospitals"
+            "nearby_hospitals": nearby,
+            "next_step": "Contact nearby hospitals or create a blood transfer request"
         }
 
     emails_sent = 0
@@ -194,6 +216,11 @@ def send_request(
         )
 
         db.add(donor_response)
+            # Persist the donor response immediately so the token is saved uniquely
+        db.commit()
+        db.refresh(donor_response)
+
+        print("Generated token for donor:", donor["email"], token)
 
         accept_link = f"{BACKEND_URL}/response/accept/{token}"
         reject_link = f"{BACKEND_URL}/response/reject/{token}"

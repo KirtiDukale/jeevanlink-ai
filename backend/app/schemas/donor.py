@@ -16,6 +16,7 @@ class DonorCreate(BaseModel):
     working_address: str
 
     city: str
+    area: Optional[str] = None
     
     pincode: str
 
@@ -37,6 +38,7 @@ class DonorUpdate(BaseModel):
     working_address: str
 
     city: str
+    area: Optional[str] = None
     
     pincode: str
 
@@ -60,6 +62,7 @@ class DonorResponse(BaseModel):
     working_address: str
 
     city: str
+    area: Optional[str] = None
     
     pincode: str
 

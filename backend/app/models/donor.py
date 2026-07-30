@@ -25,13 +25,13 @@ class Donor(Base):
 
     city = Column(String(100))
 
+    area = Column(String(100), nullable=True)
+
     pincode = Column(String(10))
 
     
 
     blood_group = Column(String(5))
-
-    city = Column(String(100))
 
     age = Column(Integer, nullable=False)
 

@@ -228,6 +228,7 @@ def add_donor(
     address=donor.address,
     working_address=donor.working_address,
     city=donor.city,
+    area=getattr(donor, "area", None),
     pincode=donor.pincode,
 
     blood_group=donor.blood_group,

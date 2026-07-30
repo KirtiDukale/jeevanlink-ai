@@ -108,6 +108,7 @@ def complete_donation(
     # Update Donor Availability
     # -----------------------------
     donor.is_available = False
+    donor.last_donation_date = date.today()
 
     # -----------------------------
     # Save Changes

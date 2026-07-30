@@ -23,44 +23,54 @@ def find_matching_donors(emergency_id: int, db: Session):
 
     for donor in donors:
 
-        # Age
         if donor.age < 18:
             continue
 
-        # Weight
         if donor.weight < 50:
             continue
 
-        # Disease
         if donor.disease:
             disease = donor.disease.strip().lower()
             if disease not in ["healthy", "none", "no"]:
                 continue
 
-        # City
+        if donor.city is None or emergency.city is None:
+            continue
+
         if donor.city.strip().lower() != emergency.city.strip().lower():
             continue
 
-        # Availability
         if not donor.is_available:
             continue
 
-        # Active Status
         if donor.status != "Active":
             continue
 
-        # Last Donation
         if donor.last_donation_date:
             days = (date.today() - donor.last_donation_date).days
             if days < 90:
                 continue
 
-        # Life Credit
         credit = db.query(LifeCredit).filter(
             LifeCredit.donor_id == donor.id
         ).first()
 
         score = credit.credits if credit else 0
+
+        area_match = 0
+        if emergency.area and donor.area:
+            if donor.area.strip().lower() == emergency.area.strip().lower():
+                area_match = 3
+            else:
+                area_match = 1
+
+        priority = str(emergency.priority or "").strip().lower()
+        if priority == "critical":
+            priority_weight = 3
+        elif priority == "urgent":
+            priority_weight = 2
+        else:
+            priority_weight = 1
 
         eligible.append({
             "id": donor.id,
@@ -69,11 +79,18 @@ def find_matching_donors(emergency_id: int, db: Session):
             "blood_group": donor.blood_group,
             "mobile": donor.mobile,
             "city": donor.city,
-            "score": score
+            "area": donor.area,
+            "score": score,
+            "area_match": area_match,
+            "priority_weight": priority_weight
         })
 
     eligible.sort(
-        key=lambda x: x["score"],
+        key=lambda x: (
+            x["priority_weight"],
+            x["area_match"],
+            x["score"]
+        ),
         reverse=True
     )
 

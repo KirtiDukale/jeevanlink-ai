@@ -61,17 +61,12 @@ def update_profile(
     donor.address = donor_data.address
     donor.working_address = donor_data.working_address
     donor.city = donor_data.city
-    
+    donor.area = donor_data.area
     donor.pincode = donor_data.pincode
-
     donor.blood_group = donor_data.blood_group
     donor.age = donor_data.age
     donor.weight = donor_data.weight
     donor.disease = donor_data.disease
-
-    # जर DonorUpdate मध्ये blood_group field असेल तर ही line ठेव
-    
-    donor.blood_group = donor_data.blood_group
 
     db.commit()
     db.refresh(donor)

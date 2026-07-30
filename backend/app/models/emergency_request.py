@@ -20,6 +20,8 @@ class EmergencyRequest(Base):
 
     city = Column(String(100), nullable=False)
 
+    area = Column(String(100), nullable=True)
+
     hospital_address = Column(String(255), nullable=False)
 
     priority = Column(String(30), nullable=False)

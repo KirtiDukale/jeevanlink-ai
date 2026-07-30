@@ -7,6 +7,7 @@ class EmergencyCreate(BaseModel):
     patient_name: str
     hospital_address: str
     city: str
+    area: str
     priority: str
 
 
@@ -17,6 +18,7 @@ class EmergencyResponse(BaseModel):
     patient_name: str
     hospital_address: str
     city: str
+    area: str = ""
     priority: str
     status: str
 

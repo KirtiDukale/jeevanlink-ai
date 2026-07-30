@@ -1,61 +1,52 @@
-import smtplib
-
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
+import requests
 
 from app.config import (
-    EMAIL_HOST,
-    EMAIL_PORT,
-    EMAIL_USERNAME,
-    EMAIL_PASSWORD
+    BREVO_API_KEY,
+    SENDER_EMAIL,
+    SENDER_NAME
 )
 
 
-def send_email(
-    receiver_email: str,
-    subject: str,
-    message: str
-):
+def send_email(receiver_email, subject, message):
+
+    url = "https://api.brevo.com/v3/smtp/email"
+
+    headers = {
+        "accept": "application/json",
+        "api-key": BREVO_API_KEY,
+        "content-type": "application/json"
+    }
+
+    payload = {
+        "sender": {
+            "name": SENDER_NAME,
+            "email": SENDER_EMAIL
+        },
+        "to": [
+            {
+                "email": receiver_email
+            }
+        ],
+        "subject": subject,
+        "textContent": message
+    }
+
     try:
-        email = MIMEMultipart()
 
-        email["From"] = EMAIL_USERNAME
-        email["To"] = receiver_email
-        email["Subject"] = subject
-
-        email.attach(
-            MIMEText(
-                message,
-                "plain"
-            )
+        response = requests.post(
+            url,
+            json=payload,
+            headers=headers,
+            timeout=20
         )
 
-        server = smtplib.SMTP(
-            EMAIL_HOST,
-            EMAIL_PORT
-        )
+        print(response.status_code)
+        print(response.text)
 
-        server.starttls()
-
-        server.login(
-            EMAIL_USERNAME,
-            EMAIL_PASSWORD
-        )
-
-        server.sendmail(
-            EMAIL_USERNAME,
-            receiver_email,
-            email.as_string()
-        )
-
-        server.quit()
-
-        return True
+        return response.status_code == 201
 
     except Exception as e:
-        print("====================================")
-        print("EMAIL ERROR:")
-        print(type(e).__name__)
-        print(str(e))
-        print("====================================")
+
+        print(e)
+
         return False

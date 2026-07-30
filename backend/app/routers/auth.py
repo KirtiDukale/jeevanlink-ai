@@ -3,7 +3,6 @@ from sqlalchemy.orm import Session
 
 from app.database.database import get_db
 
-from app.models.donor import Donor
 from app.models.hospital import Hospital
 from app.models.admin import Admin
 
@@ -23,50 +22,6 @@ router = APIRouter(
     prefix="/auth",
     tags=["Authentication"]
 )
-
-
-# ------------------------------
-# Donor Login
-# ------------------------------
-
-@router.post("/donor/login")
-def donor_login(
-    user: LoginRequest,
-    db: Session = Depends(get_db)
-):
-
-    donor = db.query(Donor).filter(
-        Donor.email == user.email
-    ).first()
-
-    if donor is None:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid Email"
-        )
-
-    if not verify_password(
-        user.password,
-        donor.password
-    ):
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid Password"
-        )
-
-    token = create_access_token(
-        {
-            "id": donor.id,
-            "email": donor.email,
-            "role": "donor"
-        }
-    )
-
-    return {
-        "message": "Donor Login Successful",
-        "access_token": token,
-        "token_type": "bearer"
-    }
 
 
 # ------------------------------

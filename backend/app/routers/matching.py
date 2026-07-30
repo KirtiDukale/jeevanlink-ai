@@ -1,8 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.utils.dependencies import get_db
 from app.services.ai_matching import find_matching_donors
+from app.services.hospital_suggestion import find_nearby_hospitals_with_blood
+from app.models.emergency_request import EmergencyRequest
 
 router = APIRouter(
     prefix="/matching",
@@ -22,10 +24,24 @@ def match_donors(
     )
 
     if len(donors) == 0:
-        raise HTTPException(
-            status_code=404,
-            detail="No Eligible Donors Found"
-        )
+        emergency = db.query(EmergencyRequest).filter(
+            EmergencyRequest.id == emergency_id
+        ).first()
+
+        nearby = []
+        if emergency is not None:
+            nearby = find_nearby_hospitals_with_blood(
+                emergency,
+                db
+            )
+
+        return {
+            "message": "No Eligible Donors Found",
+            "eligible_count": 0,
+            "donors": [],
+            "nearby_hospitals": nearby,
+            "next_step": "Contact nearby hospitals or create a blood transfer request"
+        }
 
     response = []
 
